@@ -14,13 +14,13 @@ HERE = Path(__file__).parent
 AUDIO = HERE / "audio"
 DUR = json.loads((AUDIO / "durations.json").read_text())
 
-# Whiteboard palette, matching the handwritten notes
-config.background_color = WHITE
-INK = BLACK
-GRN = "#2E7D32"      # green ink (steps, axes)
-RED_INK = "#D32F2F"  # red ink (curve, key numbers)
-BROWN = "#8B4513"
-BLUE_INK = "#1565C0"
+# Dark "blackboard" palette (3Blue1Brown style)
+config.background_color = "#000000"
+INK = WHITE
+GRN = "#83C167"      # green (steps, axes)
+RED_INK = "#FC6255"  # red (curve, key numbers)
+BROWN = "#C9A66B"
+BLUE_INK = "#58C4DD"
 
 for cls in (Tex, MathTex, Text):
     cls.set_default(color=INK)
@@ -75,6 +75,7 @@ class DerivativeGeometry(Scene):
         self.problem_one()
         self.problem_two()
         self.outro()
+        self.credits()
 
     # ============================================================ PART 1
     def part_meaning(self):
@@ -445,3 +446,14 @@ class DerivativeGeometry(Scene):
             self.wait(3.0)
             self.play(FadeIn(b2, shift=RIGHT * 0.3), run_time=1.0)
         self.clear_all(run_time=1.0)
+
+    # ============================================================ END CARD
+    def credits(self):
+        name = Tex(r"\textbf{Abdelrahman Gamal Ali}", font_size=72, color=WHITE)
+        role = Tex("Mathematics Teaching Assistant", font_size=44, color=BLUE_INK)
+        line = Line(LEFT * 3.6, RIGHT * 3.6, color=GRN, stroke_width=3)
+        card = VGroup(name, line, role).arrange(DOWN, buff=0.4)
+        self.play(Write(name), run_time=2.0)
+        self.play(GrowFromCenter(line), FadeIn(role, shift=UP * 0.2), run_time=1.2)
+        self.wait(4.0)
+        self.play(FadeOut(card), run_time=1.0)
