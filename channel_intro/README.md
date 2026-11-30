@@ -1,9 +1,10 @@
 # Channel intro — عبد الرحمن جمال (Abd-Elrahman Gamal)
 
-`ChannelIntro.mp4` — 1080p, ~7 s, black background (3Blue1Brown style), Arabic text.
+`ChannelIntro.mp4` — 1080p, ~8 s, black background (3Blue1Brown style), Arabic text.
 
-- A blue curve draws itself with a yellow tangent sliding along it (geometric meaning of the derivative).
-- The curve flattens into a green underline while the name **عبد الرحمن جمال** rises in (Noto Kufi Arabic),
+- Functional-analysis theme: the unit ball of ℓᵖ morphs from p = 1 (diamond) to p = 2 (circle) to p → ∞ (square),
+  with faint symbols in the background (⟨f,g⟩, ‖T‖, Lᵖ(μ), ℓ², X*, ℋ, σ(T), T: X → Y, …).
+- The unit ball flattens into a green underline while the name **عبد الرحمن جمال** rises in (Noto Kufi Arabic),
   then **معيد بقسم الرياضيات** appears (Noto Naskh Arabic).
 - Sound: noise-based effects only (soft whoosh, airy swell) — no musical instruments, no melody.
 
