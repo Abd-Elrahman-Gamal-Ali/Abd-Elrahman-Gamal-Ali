@@ -1,9 +1,11 @@
-"""Generate the intro sound: noise-based effects only (no instruments, no melody, no tones).
+"""Generate the intro sound (version 2): natural, noise-based effects only.
 
-- 0.0-3.0 s : soft rising "whoosh" while the unit balls morph
-- 3.0 s     : soft airy "impact" (low-passed noise burst) as the name appears
-- 3.0-6.2 s : gentle airy swell that fades away
-- 6.6-7.7 s : quiet outgoing whoosh
+No musical instruments, no melody, no pitched tones — everything is shaped noise:
+- 0.0-7.8 s : soft wind bed (low-passed noise, slowly breathing)
+- sparkles  : tiny airy ticks whose density grows as the unit balls morph (accents at each morph)
+- 2.2-3.0 s : a rising "breath" swell into the name
+- 3.0 s     : deep soft impact as the name appears, with a long airy tail
+- end       : everything fades out together
 """
 from pathlib import Path
 
@@ -14,50 +16,67 @@ from scipy.signal import butter, sosfilt
 SR = 48000
 DUR = 7.8
 IMPACT = 3.0
-rng = np.random.default_rng(7)
-t = np.arange(int(SR * DUR)) / SR
-out = np.zeros_like(t)
+MORPHS = (0.6, 1.2, 2.15)          # moments when the unit ball changes shape
+rng = np.random.default_rng(11)
+n_total = int(SR * DUR)
+t = np.arange(n_total) / SR
+out = np.zeros(n_total)
 
 
-def band(x, lo, hi):
-    return sosfilt(butter(2, [lo, hi], btype="band", fs=SR, output="sos"), x)
+def filt(x, kind, f):
+    return sosfilt(butter(2, f, btype=kind, fs=SR, output="sos"), x)
 
 
-def sweep_whoosh(start, length, f0, f1, gain):
-    n = int(length * SR)
-    noise = rng.standard_normal(n)
-    y = np.zeros(n)
-    block = 1024
-    for i in range(0, n, block):
-        p = i / n
-        fc = f0 * (f1 / f0) ** p
-        seg = band(noise[max(0, i - 2048):i + block], fc * 0.6, min(fc * 1.6, SR / 2 - 100))
-        y[i:i + block] = seg[-len(y[i:i + block]):]
-    env = np.sin(np.linspace(0, np.pi, n)) ** 2
+def put(sig, start, gain=1.0):
     s = int(start * SR)
-    out[s:s + n] += gain * y * env
+    e = min(n_total, s + len(sig))
+    out[s:e] += gain * sig[:e - s]
 
 
-# 1) rising whoosh
-sweep_whoosh(0.1, IMPACT, 250, 3000, 0.55)
-# 2) soft impact: low-passed noise burst with fast decay
-n = int(1.6 * SR)
-burst = sosfilt(butter(2, 180, btype="low", fs=SR, output="sos"), rng.standard_normal(n))
-env = np.exp(-np.linspace(0, 9, n)) * np.clip(np.linspace(0, 40, n), 0, 1)
-s = int(IMPACT * SR)
-out[s:s + n] += 2.2 * burst * env
-# 3) airy swell (high band noise) fading away
-n = int(3.2 * SR)
-air = band(rng.standard_normal(n), 3000, 9000)
-env = np.clip(np.linspace(0, 6, n), 0, 1) * np.exp(-np.linspace(0, 3.2, n))
-out[s:s + n] += 0.35 * air * env
-# 4) outgoing whoosh
-sweep_whoosh(DUR - 1.15, 1.05, 2500, 400, 0.35)
+# 1) wind bed: low-passed noise with a slow breathing envelope
+wind = filt(filt(rng.standard_normal(n_total), "low", 700), "high", 60)
+breath = 0.55 + 0.45 * np.sin(2 * np.pi * 0.22 * t - 1.2)
+env = np.clip(t / 0.8, 0, 1) * np.clip((DUR - t) / 1.2, 0, 1)
+out += 0.35 * wind * breath * env
 
-out = sosfilt(butter(2, 40, btype="high", fs=SR, output="sos"), out)
-out *= 0.7 / np.max(np.abs(out))
-fade = int(0.05 * SR)
+# 2) sparkles: very short high-passed noise ticks, denser towards the impact
+tick_len = int(0.025 * SR)
+tick_env = np.exp(-np.linspace(0, 10, tick_len))
+times = []
+for _ in range(140):
+    u = rng.random() ** 0.6                      # bias towards later times
+    times.append(0.3 + u * (IMPACT - 0.3))
+for m in MORPHS:                                 # small clusters at each morph
+    times += list(m + rng.normal(0, 0.05, 10))
+for tt in times:
+    tick = filt(rng.standard_normal(tick_len), "high", 5000) * tick_env
+    put(tick, tt, gain=rng.uniform(0.05, 0.16))
+for tt in rng.uniform(IMPACT, IMPACT + 1.6, 40):  # a few fading sparkles after the impact
+    tick = filt(rng.standard_normal(tick_len), "high", 6000) * tick_env
+    put(tick, tt, gain=rng.uniform(0.02, 0.07) * np.exp(-(tt - IMPACT)))
+
+# 3) soft swishes at each morph (band-limited noise puffs)
+for m in MORPHS:
+    n = int(0.35 * SR)
+    puff = filt(rng.standard_normal(n), "band", [900, 4000]) * np.sin(np.linspace(0, np.pi, n)) ** 2
+    put(puff, m - 0.1, gain=0.22)
+
+# 4) rising breath into the name
+n = int(0.8 * SR)
+rise = filt(rng.standard_normal(n), "band", [400, 6000]) * np.linspace(0, 1, n) ** 2.5
+put(rise, IMPACT - 0.8, gain=0.45)
+
+# 5) deep soft impact + airy tail
+n = int(2.2 * SR)
+boom = filt(rng.standard_normal(n), "low", 120)
+boom_env = np.exp(-np.linspace(0, 7, n)) * np.clip(np.linspace(0, 60, n), 0, 1)
+put(boom * boom_env, IMPACT, gain=2.6)
+tail = filt(rng.standard_normal(n), "band", [2500, 10000]) * np.exp(-np.linspace(0, 4, n)) * np.clip(np.linspace(0, 20, n), 0, 1)
+put(tail, IMPACT, gain=0.22)
+
+out = filt(out, "high", 35)
+out *= 0.75 / np.max(np.abs(out))
+fade = int(0.4 * SR)
 out[-fade:] *= np.linspace(1, 0, fade)
-Path(__file__).with_name("intro_sfx.wav").write_bytes(b"")
 sf.write(Path(__file__).with_name("intro_sfx.wav"), out.astype(np.float32), SR)
 print("ok", len(out) / SR)

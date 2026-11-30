@@ -21,7 +21,6 @@ YELLOW_3B = "#FFFF00"
 GOLD_3B = "#F0AC5F"
 
 NAME_AR = "عبد الرحمن جمال"
-ROLE_AR = "معيد بقسم الرياضيات"
 R = 2.0                      # radius of the unit ball on screen
 CENTER = UP * 0.25
 
@@ -73,16 +72,15 @@ class ChannelIntro(Scene):
                   run_time=0.85, rate_func=rate_functions.ease_in_quad)
 
         # the ball flattens into the underline while the name rises in
-        name = Text(NAME_AR, font="Noto Kufi Arabic", weight=BOLD, font_size=110).move_to(UP * 0.35)
+        name = Text(NAME_AR, font="Noto Kufi Arabic", weight=BOLD, font_size=110).move_to(UP * 0.2)
         line = Line(LEFT * 4.2, RIGHT * 4.2, color=GREEN_3B, stroke_width=5).next_to(name, DOWN, buff=0.35)
-        role = Text(ROLE_AR, font="Noto Naskh Arabic", font_size=50, color=BLUE_3B).next_to(line, DOWN, buff=0.35)
         ly = line.get_center()[1]
         ball.clear_updaters()
         flat = ParametricFunction(lambda th: np.array([4.2 * np.cos(th), ly, 0]), t_range=[0, TAU, TAU / 400],
                                   color=GREEN_3B, stroke_width=5)
         self.play(Transform(ball, flat), FadeOut(axes), FadeOut(labels[2]),
                   FadeIn(name, shift=UP * 0.4, scale=0.92), bg.animate.set_opacity(0.16), run_time=1.1)
-        self.play(FadeIn(role, shift=UP * 0.2), run_time=0.9)
+        self.wait(0.9)
         sweep = Line(LEFT * 4.2, LEFT * 3.4, color=WHITE, stroke_width=7).move_to(line.get_left(), aligned_edge=LEFT)
         self.play(sweep.animate.move_to(line.get_right(), aligned_edge=RIGHT).set_opacity(0), run_time=1.0)
         self.remove(sweep)
