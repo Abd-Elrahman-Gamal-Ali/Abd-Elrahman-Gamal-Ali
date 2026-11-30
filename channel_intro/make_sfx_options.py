@@ -1,6 +1,7 @@
 """Alternative intro sound designs (no musical instruments, no melody).
 
-    python make_sfx_options.py            # writes sfx_paper.wav, sfx_drops.wav, sfx_cinematic.wav
+    python make_sfx_options.py [name ...]   # writes sfx_<name>.wav (default: all options)
+    options: paper, drops, cinematic, clock, typewriter, digital, rain
 
 Event times match intro.py: diamond drawn 0.6-1.2 s, morph to circle 1.2-2.0 s,
 morph to square 2.15-3.0 s, name appears at 3.0 s, light sweep 4.0-5.0 s, fade-out ~6.9-7.8 s.
@@ -159,7 +160,110 @@ def cinematic():
     T.save("sfx_cinematic.wav")
 
 
+# ---------------------------------------------------------------- D) clock ticking
+def clock():
+    T = Track(61)
+
+    def tick(bright=1.0):
+        sec = 0.03
+        n = int(sec * SR)
+        tt = np.arange(n) / SR
+        return filt(T.noise(sec), "band", [1500, 7000]) * np.exp(-tt * 260) * bright
+
+    # ticks accelerate towards the impact (tick ... tock ... faster)
+    t, gap, k = 0.25, 0.42, 0
+    while t < IMPACT - 0.04:
+        T.put(tick(1.0 if k % 2 == 0 else 0.7), t, 0.6)
+        t += gap
+        gap = max(0.07, gap * 0.86)
+        k += 1
+    T.boom(IMPACT, gain=2.9, cutoff=100, length=2.2, decay=6)
+    # calm, slow ticks after the name appears
+    for i, st in enumerate(np.arange(IMPACT + 0.6, DUR - 0.5, 0.5)):
+        T.put(tick(0.8 if i % 2 == 0 else 0.55), st, 0.35 * np.exp(-0.15 * i))
+    T.save("sfx_clock.wav")
+
+
+# ---------------------------------------------------------------- E) typewriter
+def typewriter():
+    T = Track(73)
+
+    def key():
+        sec = 0.05
+        n = int(sec * SR)
+        tt = np.arange(n) / SR
+        strike = filt(T.noise(sec), "band", [800, 5000]) * np.exp(-tt * 140)
+        clack = filt(T.noise(sec), "band", [2500, 9000]) * np.exp(-tt * 300) * 0.6
+        return strike + clack
+
+    for st in np.arange(0.6, 2.95, 0.085) + T.rng.normal(0, 0.012, len(np.arange(0.6, 2.95, 0.085))):
+        T.put(key(), st, T.rng.uniform(0.25, 0.45))
+    # carriage-return slide (noise sweep) + impact
+    sec = 0.4
+    n = int(sec * SR)
+    slide = filt(T.noise(sec), "band", [600, 4000]) * np.linspace(0.2, 1, n) * np.exp(-np.linspace(0, 1.5, n))
+    T.put(slide, IMPACT - 0.3, 0.6)
+    T.boom(IMPACT + 0.05, gain=2.2, cutoff=130, length=1.5, decay=8)
+    # a few final keystrokes under the underline sweep
+    for st in (4.05, 4.25, 4.45, 4.6):
+        T.put(key(), st, 0.22)
+    T.save("sfx_typewriter.wav")
+
+
+# ---------------------------------------------------------------- F) digital
+def digital():
+    T = Track(89)
+
+    def blip(sec=0.04, lo=2000, hi=9000, crush=8):
+        n = int(sec * SR)
+        x = filt(T.noise(sec), "band", [lo, hi])
+        x = np.repeat(x[::crush], crush)[:n]           # sample-and-hold "bitcrush" texture
+        env = np.exp(-np.linspace(0, 6, n))
+        return x * env
+
+    for st in np.sort(T.rng.uniform(0.5, 2.95, 55)):
+        T.put(blip(T.rng.uniform(0.02, 0.06), crush=T.rng.choice([4, 8, 16])), st, T.rng.uniform(0.12, 0.3))
+    for st in (0.6, 1.2, 2.15):                         # glitch bursts at each morph
+        T.put(blip(0.18, 500, 6000, crush=24), st, 0.5)
+    # data "charge-up" sweep into the impact
+    sec = 0.7
+    n = int(sec * SR)
+    x = filt(T.noise(sec), "band", [1000, 8000])
+    crush = np.linspace(40, 2, n).astype(int)
+    y = np.array([x[i - i % c] for i, c in enumerate(crush)])
+    T.put(y * np.linspace(0, 1, n) ** 2, IMPACT - 0.7, 0.5)
+    T.boom(IMPACT, gain=2.8, cutoff=95, length=2.0, decay=6)
+    T.put(blip(0.9, 800, 6000, crush=6) * 0.5, 4.0, 0.3)
+    T.save("sfx_digital.wav")
+
+
+# ---------------------------------------------------------------- G) rain & thunder
+def rain():
+    T = Track(97)
+    n = T.n
+    tt = np.arange(n) / SR
+    bed = filt(T.noise(DUR), "band", [1200, 9000]) * 0.25
+    env = np.clip(tt / 0.8, 0, 1) * np.clip((DUR - tt) / 1.0, 0, 1)
+    T.out += bed * env * 0.5
+    for st in T.rng.uniform(0.1, DUR - 0.4, 260):         # individual raindrops
+        sec = 0.012
+        m = int(sec * SR)
+        T.put(filt(T.noise(sec), "high", 3500) * np.exp(-np.linspace(0, 7, m)), st, T.rng.uniform(0.02, 0.08))
+    # distant thunder rolling in: slow low rumble swelling up to the impact, then a closer crack
+    sec = 2.2
+    m = int(sec * SR)
+    roll = filt(T.noise(sec), "low", 140) * np.linspace(0, 1, m) ** 2
+    T.put(roll, IMPACT - 2.2, 1.4)
+    crack = filt(T.noise(0.25), "band", [300, 4000]) * np.exp(-np.linspace(0, 10, int(0.25 * SR)))
+    T.put(crack, IMPACT, 0.6)
+    T.boom(IMPACT, gain=3.0, cutoff=120, length=3.0, decay=4)
+    T.save("sfx_rain.wav")
+
+
+OPTIONS = {"paper": paper, "drops": drops, "cinematic": cinematic,
+           "clock": clock, "typewriter": typewriter, "digital": digital, "rain": rain}
+
 if __name__ == "__main__":
-    paper()
-    drops()
-    cinematic()
+    import sys
+    for name in (sys.argv[1:] or OPTIONS):
+        OPTIONS[name]()
