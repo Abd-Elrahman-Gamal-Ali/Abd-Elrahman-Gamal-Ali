@@ -10,5 +10,5 @@ Contents (synced to the narration):
 4. Sketching: k·trig(x) stretches on the y-axis (2 sin x: −2..2, 3 sin x: −3..3);
    sin(kx) changes the period: new period = standard period / k (sin 2x → π).
 
-Files: `scene.py`, `audio/voice.wav` (cleaned voice), `audio/transcript_ar.json` (timestamped transcript used for syncing).
+Files: `scene.py`, `audio/voice.wav` (original voice, volume-levelled only — the teacher preferred it unprocessed), `audio/transcript_ar.json` (timestamped transcript used for syncing).
 Render: `manim -qh --fps 30 scene.py TrigFunctions`
