@@ -1,8 +1,8 @@
-"""~8-second YouTube channel intro for "Abd-Elrahman Gamal" — functional analysis theme, Arabic text.
+"""~8-second YouTube channel intro for "Abd-Elrahman Gamal" — functional analysis theme.
 
 The unit ball of l^p morphs from p = 1 (diamond) to p = 2 (circle) to p -> infinity (square),
 with faint functional-analysis symbols in the background; the ball then flattens into the
-underline beneath the channel name.
+underline beneath "Abdelrahman Gamal Ali / Mathematics Teaching Assistant" (same as the end card).
 
 Render:
     python make_sfx.py                      # noise-only sound effects (no music/instruments)
@@ -20,7 +20,8 @@ GREEN_3B = "#83C167"
 YELLOW_3B = "#FFFF00"
 GOLD_3B = "#F0AC5F"
 
-NAME_AR = "عبد الرحمن جمال"
+NAME = r"\textbf{Abdelrahman Gamal Ali}"
+ROLE = "Mathematics Teaching Assistant"
 R = 2.0                      # radius of the unit ball on screen
 CENTER = UP * 0.25
 
@@ -72,20 +73,22 @@ class ChannelIntro(Scene):
                   run_time=0.85, rate_func=rate_functions.ease_in_quad)
 
         # the ball flattens into the underline while the name rises in
-        name = Text(NAME_AR, font="Noto Kufi Arabic", weight=BOLD, font_size=110).move_to(UP * 0.2)
-        line = Line(LEFT * 4.2, RIGHT * 4.2, color=GREEN_3B, stroke_width=5).next_to(name, DOWN, buff=0.35)
+        # same text and style as the lessons' end card
+        name = Tex(NAME, font_size=80).move_to(UP * 0.55)
+        line = Line(LEFT * 4.2, RIGHT * 4.2, color=GREEN_3B, stroke_width=5).next_to(name, DOWN, buff=0.4)
+        role = Tex(ROLE, font_size=48, color=BLUE_3B).next_to(line, DOWN, buff=0.4)
         ly = line.get_center()[1]
         ball.clear_updaters()
         flat = ParametricFunction(lambda th: np.array([4.2 * np.cos(th), ly, 0]), t_range=[0, TAU, TAU / 400],
                                   color=GREEN_3B, stroke_width=5)
         self.play(Transform(ball, flat), FadeOut(axes), FadeOut(labels[2]),
                   FadeIn(name, shift=UP * 0.4, scale=0.92), bg.animate.set_opacity(0.16), run_time=1.1)
-        self.wait(0.9)
+        self.play(FadeIn(role, shift=UP * 0.2), run_time=0.9)
         sweep = Line(LEFT * 4.2, LEFT * 3.4, color=WHITE, stroke_width=7).move_to(line.get_left(), aligned_edge=LEFT)
         self.play(sweep.animate.move_to(line.get_right(), aligned_edge=RIGHT).set_opacity(0), run_time=1.0)
         self.remove(sweep)
         self.wait(0.9)
-        # fade out with a black overlay (avoids seams where Arabic glyphs overlap)
+        # fade out with a black overlay (clean fade without overlap seams)
         cover = Rectangle(width=config.frame_width + 1, height=config.frame_height + 1,
                           fill_color=BLACK, fill_opacity=1, stroke_width=0).set_opacity(0)
         self.add(cover)
