@@ -7,15 +7,15 @@ with worked problems on shifting, |sin x|, −|tan x|, zeros, periods and ranges
 Chapters:
 0:00 Intro
 0:07 Trig functions — periodic functions
-0:35 sin x — graph, domain, range, period, zeros
-2:21 cos x — graph, domain, range, period, zeros
-3:43 tan x = sin x / cos x — asymptotes, domain, range, period
-5:26 Sketching — vertical scaling k·trig(x)
-6:47 Sketching — horizontal scaling trig(kx), new period
-8:31 Problem 6(a) — sin(x + π/2)
-9:41 Problem 6(b) — cos(3x) + 1
-10:44 |sin x|
-11:55 −|tan x|
-12:43 Problem 7 — zeros, period and range
+0:36 sin x — graph, domain, range, period, zeros
+2:22 cos x — graph, domain, range, period, zeros
+3:44 tan x = sin x / cos x — asymptotes, domain, range, period
+5:27 Sketching — vertical scaling k·trig(x)
+6:48 Sketching — horizontal scaling trig(kx), new period
+8:32 Problem 6(a) — sin(x + π/2)
+9:42 Problem 6(b) — cos(3x) + 1
+10:45 |sin x|
+11:56 −|tan x|
+12:44 Problem 7 — zeros, period and range
 
 Abdelrahman Gamal — Exploring the Beauty of Mathematics

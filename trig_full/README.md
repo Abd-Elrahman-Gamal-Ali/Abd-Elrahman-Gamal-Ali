@@ -1,6 +1,10 @@
 # Trig functions — full lesson with worked problems
 
-`TrigFull_with_intro.mp4` — 1080p, ~15:26, ready for YouTube: channel intro
+**`TrigFull_youtube_1440p60.mp4` — the YouTube upload**: 2560×1440, 60 fps, H.264 CRF 16 (slow, tune=animation),
+AAC 320 kbps, voice at −14 LUFS. Not stored in git (180 MB > GitHub's 100 MB limit); rebuild it as described below.
+Thumbnail and description with chapters: `youtube/`.
+
+`TrigFull_with_intro.mp4` — earlier 1080p30 version, ~15:26: channel intro
 ("Abdelrahman Gamal — Exploring the Beauty of Mathematics") + the full lesson.
 `TrigFull.mp4` is the lesson alone. Black background (3Blue1Brown style), the teacher's own voice
 (volume-levelled only), ending with the name card "Abdelrahman Gamal — Exploring the Beauty of Mathematics".
@@ -23,4 +27,5 @@ Edits from the teacher's review notes:
 - end card matches the intro
 
 Files: `scene.py`, `make_audio.py` (builds `audio/voice.wav` with the cut and the noise fix), `audio/voice.wav`, `audio/transcript_ar.json` (timestamped transcript used for syncing).
-Render: `manim -qh --fps 30 scene.py TrigFull`
+Render: `python make_audio.py && manim -qp scene.py TrigFull` (1440p60; `manim.cfg` sets CRF 12 for the intermediate render),
+then join with `../channel_intro` (rendered with `-qp`, sound `intro_sfx_yt.wav`) and encode with libx264 CRF 16.
