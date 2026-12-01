@@ -1,9 +1,9 @@
 # Trig functions — full lesson with worked problems
 
-`TrigFull_with_intro.mp4` — 1080p, ~15:35, ready for YouTube: channel intro
+`TrigFull_with_intro.mp4` — 1080p, ~15:26, ready for YouTube: channel intro
 ("Abdelrahman Gamal — Exploring the Beauty of Mathematics") + the full lesson.
 `TrigFull.mp4` is the lesson alone. Black background (3Blue1Brown style), the teacher's own voice
-(volume-levelled only), ending with the name card.
+(volume-levelled only), ending with the name card "Abdelrahman Gamal — Exploring the Beauty of Mathematics".
 
 Contents (synced to the narration):
 1. Introduction — trig functions are periodic; sin, cos, tan.
@@ -15,5 +15,12 @@ Contents (synced to the narration):
 7. |sin x| (range [0, 1], period π) and −|tan x| (range (−∞, 0]).
 8. Problem 7 — (a) x = −1, 2, nπ; (b) zeros kπ/3; (c) period π/2; (d) range [−3, 3].
 
-Files: `scene.py`, `audio/voice.wav`, `audio/transcript_ar.json` (timestamped transcript used for syncing).
+Edits from the teacher's review notes:
+- removed the slip at 2:43 (recording 153.8–162.7 s); `scene.py` maps all later cue times across the cut
+- silenced a breath/rustle noise around 5:23 (recording 313.8–317.5 s, pauses only)
+- tan domain text wrapped so "denominator" fits; "these points are excluded" no longer overlaps (red ✕ on the axis)
+- horizontal scaling rule written as f(x) = trig(kx); Problem 7(b) answer written as nπ/3, n ∈ ℤ
+- end card matches the intro
+
+Files: `scene.py`, `make_audio.py` (builds `audio/voice.wav` with the cut and the noise fix), `audio/voice.wav`, `audio/transcript_ar.json` (timestamped transcript used for syncing).
 Render: `manim -qh --fps 30 scene.py TrigFull`

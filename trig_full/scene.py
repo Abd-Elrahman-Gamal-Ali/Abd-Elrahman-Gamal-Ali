@@ -13,7 +13,8 @@ from manim import *
 
 HERE = Path(__file__).parent
 VOICE = HERE / "audio" / "voice.wav"
-VOICE_END = 917.2
+VOICE_END = 917.2   # on the ORIGINAL recording timeline (see at())
+CUT_A, CUT_B = 153.8, 162.72   # removed from the audio by make_audio.py
 
 config.background_color = "#000000"
 BLUE_3B = "#58C4DD"
@@ -57,6 +58,11 @@ def tan_branches(ax, f, centers, ymax=3.1, color=RED_3B, sw=5):
 
 class TrigFull(Scene):
     def at(self, t):
+        """Wait until second t of the ORIGINAL recording (mapped across the removed slip)."""
+        if t > CUT_B:
+            t -= CUT_B - CUT_A
+        elif t > CUT_A:
+            t = CUT_A
         dt = t - self.renderer.time
         if dt > 0.02:
             self.wait(dt)
@@ -284,14 +290,15 @@ class TrigFull(Scene):
         q = Tex(r"quotient function", font_size=32, color=GREY_A).next_to(frac, RIGHT, buff=0.5)
         self.at(235.0)
         self.play(FadeIn(q), run_time=0.8)
-        q2 = Tex(r"domain: all numbers \emph{except} the zeros of the denominator", font_size=32, color=GREY_A)
+        q2 = Tex(r"domain: all numbers \emph{except}\\the zeros of the denominator", font_size=32, color=GREY_A,
+                 tex_environment="flushleft")
         q2.next_to(q, DOWN, buff=0.15).align_to(q, LEFT)
         self.at(245.0)
         self.play(FadeIn(q2), Indicate(frac[0][8:], color=RED_3B), run_time=1.5)
 
         labels = {k: v for k, v in PI_LABELS.items() if -1.75 * PI < k < 2.75 * PI}
-        ax, marks = trig_axes(-3.2, 3.2, 3.6, x_min=-1.75 * PI, x_max=2.75 * PI, x_len=12.0, labels=labels, y_marks=())
-        VGroup(ax, marks).move_to(UP * 0.6)
+        ax, marks = trig_axes(-3.2, 3.2, 3.2, x_min=-1.75 * PI, x_max=2.75 * PI, x_len=12.0, labels=labels, y_marks=())
+        VGroup(ax, marks).move_to(UP * 0.3)
         self.at(253.0)
         self.play(Create(ax), FadeIn(marks), run_time=1.5)
         zeros_cos = MathTex(r"\cos x = 0 \iff x = k\tfrac{\pi}{2},\ k \text{ odd}", font_size=34, color=BLUE_3B)
@@ -303,15 +310,17 @@ class TrigFull(Scene):
         self.at(266.0)
         self.play(LaggedStart(*[Create(asy[k]) for k in (-3, -1, 1, 3, 5)], lag_ratio=0.35), run_time=3.5)
         self.at(272.0)
-        nope = Tex(r"these points are excluded", font_size=30, color=RED_3B).next_to(ax.c2p(PI / 2, 3.2), RIGHT, buff=0.15)
-        self.play(FadeIn(nope), run_time=0.8)
+        nope = Tex(r"these points are excluded", font_size=32, color=RED_3B).move_to(q2).align_to(q2, LEFT)
+        crosses = VGroup(*[Cross(scale_factor=0.09, stroke_color=RED_3B, stroke_width=5).move_to(ax.c2p(k * PI / 2, 0))
+                           for k in (-3, -1, 1, 3, 5)])
+        self.play(FadeOut(q2), FadeIn(nope), LaggedStart(*[Create(c) for c in crosses], lag_ratio=0.15), run_time=1.0)
         mainb = tan_branches(ax, np.tan, [0], color=YELLOW_3B)
         self.at(277.0)
-        self.play(Create(mainb), FadeOut(nope), run_time=3.0)
+        self.play(Create(mainb), run_time=3.0)
         others = tan_branches(ax, np.tan, [PI, 2 * PI, -PI])
         self.at(282.0)
         self.play(LaggedStart(*[Create(b) for b in others], lag_ratio=0.4), run_time=3.5)
-        self.play(FadeOut(VGroup(q, q2, zeros_cos)), run_time=0.5)
+        self.play(FadeOut(VGroup(q, nope, zeros_cos, crosses)), run_time=0.5)
 
         dhead, rows = self.data_list([
             ("Domain", r"\mathbb{R}\setminus\{\,k\tfrac{\pi}{2},\ k \text{ odd integer}\,\}"),
@@ -411,7 +420,7 @@ class TrigFull(Scene):
 
     # ============================================================ SKETCHING: horizontal 409 - 513
     def sketch_horizontal(self):
-        rule = MathTex(r"f(x) = \sin(", r"k", r"x)", font_size=46)
+        rule = MathTex(r"f(x) = \text{trig}(", r"k", r"x)", font_size=46)
         rule[1].set_color(RED_3B)
         rule.next_to(self.title, DOWN, buff=0.35).to_edge(LEFT, buff=0.6)
         self.play(Write(rule), run_time=1.5)
@@ -705,10 +714,10 @@ class TrigFull(Scene):
         wb1 = work(r"4 \text{ outside: affects the range, not the zeros}", qs[1])
         self.at(828.0)
         self.play(Write(wb1), run_time=1.8)
-        wb2 = MathTex(r"(\text{standard zeros of } \sin x) \div 3 = k\pi/3", font_size=30, color=GREEN_3B).next_to(wb1, RIGHT, buff=0.8)
+        wb2 = MathTex(r"(\text{standard zeros of } \sin x) \div 3 = n\pi/3", font_size=30, color=GREEN_3B).next_to(wb1, RIGHT, buff=0.8)
         self.at(852.0)
         self.play(Write(wb2), run_time=2.0)
-        b_ans = ans(r"k\pi/3,\ k\in\mathbb{Z}", qs[1])
+        b_ans = ans(r"n\pi/3,\ n\in\mathbb{Z}", qs[1])
         self.at(858.0)
         self.play(Write(b_ans), run_time=1.2)
 
@@ -740,8 +749,8 @@ class TrigFull(Scene):
     # ============================================================ END CARD
     def credits(self):
         self.play(*[FadeOut(m) for m in self.mobjects], run_time=1.0)
-        name = Tex(r"\textbf{Abdelrahman Gamal Ali}", font_size=72)
-        role = Tex("Mathematics Teaching Assistant", font_size=44, color=BLUE_3B)
+        name = Tex(r"\textbf{Abdelrahman Gamal}", font_size=72)
+        role = Tex("Exploring the Beauty of Mathematics", font_size=44, color=BLUE_3B)
         line = Line(LEFT * 3.6, RIGHT * 3.6, color=GREEN_3B, stroke_width=3)
         card = VGroup(name, line, role).arrange(DOWN, buff=0.4)
         self.play(Write(name), run_time=2.0)
