@@ -20,8 +20,8 @@ GREEN_3B = "#83C167"
 YELLOW_3B = "#FFFF00"
 GOLD_3B = "#F0AC5F"
 
-NAME = r"\textbf{Abdelrahman Gamal Ali}"
-ROLE = "Mathematics Teaching Assistant"
+NAME = r"\textbf{Abdelrahman Gamal}"
+ROLE = "Exploring the Beauty of Mathematics"
 R = 2.0                      # radius of the unit ball on screen
 CENTER = UP * 0.25
 

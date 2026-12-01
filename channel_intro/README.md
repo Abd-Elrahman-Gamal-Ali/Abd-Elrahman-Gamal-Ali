@@ -4,8 +4,8 @@
 
 - Functional-analysis theme: the unit ball of ℓᵖ morphs from p = 1 (diamond) to p = 2 (circle) to p → ∞ (square),
   with faint symbols in the background (⟨f,g⟩, ‖T‖, Lᵖ(μ), ℓ², X*, ℋ, σ(T), T: X → Y, …).
-- The unit ball flattens into a green underline while **Abdelrahman Gamal Ali** rises in, then
-  **Mathematics Teaching Assistant** appears underneath (LaTeX font, matching the end card).
+- The unit ball flattens into a green underline while **Abdelrahman Gamal** rises in, then
+  **Exploring the Beauty of Mathematics** appears underneath (LaTeX font).
 - Sound (v3): chalk on a blackboard — short chalk strokes as the diamond is drawn, longer strokes as it
   morphs to the circle and square, a deep soft impact as the name appears, and a final chalk line along
   the underline. Shaped noise only: no musical instruments, no melody, no pitched tones.
