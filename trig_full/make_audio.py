@@ -1,4 +1,4 @@
-"""Build audio/voice.wav from the original recording (volume-levelled only), with the teacher's edits:
+"""Build audio/voice.wav from the original recording (volume-levelled to -14 LUFS, YouTube's playback loudness), with the teacher's edits:
 
 1. remove the slip at 153.8-162.72 s ("from 0 to pi/2 ... original period")      -> CUT_A, CUT_B
 2. silence noisy pauses (breath/rustle) between words in 313.8-317.5 s            -> local gate
@@ -37,6 +37,14 @@ joined = s[fa - x:fa] * fade + s[fb:fb + x] * fade[::-1]
 s = np.concatenate([s[:fa - x], joined, s[fb + x:]])
 
 sf.write("audio/_edited.wav", s.astype(np.float32), sr)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "audio/_edited.wav", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+# two-pass loudness normalisation to -14 LUFS (YouTube's playback loudness), true peak <= -1.5 dBTP
+import json
+first = subprocess.run(["ffmpeg", "-hide_banner", "-i", "audio/_edited.wav", "-af",
+                        "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+m = json.loads(first[first.rindex("{"):first.rindex("}") + 1])
+flt = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+       f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "audio/_edited.wav", "-af", flt,
                 "-ar", "48000", "-ac", "1", "audio/voice.wav"], check=True)
 print("duration", len(s) / sr)
